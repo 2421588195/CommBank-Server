@@ -63,12 +63,43 @@ public class GoalControllerTests
     }
 
     [Fact]
-    public async void GetForUser()
+    public async Task GetForUser()
     {
-        // Arrange
-        
-        // Act
-        
-        // Assert
+        const string ownerId = "62a29c15f4605c4c9fa7f306";
+        var goals = collections.GetGoals();
+        goals[0].UserId = goals[2].UserId = ownerId;
+        goals[1].UserId = "62a29c15f4605c4c9fa7f307";
+        goals[0].Icon = "🏡";
+        var users = collections.GetUsers();
+        var controller = new GoalController(
+            new FakeGoalsService(goals, goals[0]),
+            new FakeUsersService(users, users[0]));
+
+        var result = await controller.GetForUser(ownerId);
+
+        Assert.NotNull(result);
+        Assert.Equal(2, result!.Count);
+        Assert.All(result, item =>
+        {
+            var goal = Assert.IsAssignableFrom<Goal>(item);
+            Assert.Equal(ownerId, goal.UserId);
+        });
+        Assert.Equal("🏡", Assert.Single(result, g => g.Id == goals[0].Id).Icon);
+        Assert.Null(Assert.Single(result, g => g.Id == goals[2].Id).Icon);
+    }
+
+    [Fact]
+    public async Task GetForUser_ReturnsEmptyListWhenNoGoalsMatch()
+    {
+        var goals = collections.GetGoals();
+        var users = collections.GetUsers();
+        var controller = new GoalController(
+            new FakeGoalsService(goals, goals[0]),
+            new FakeUsersService(users, users[0]));
+
+        var result = await controller.GetForUser("62a29c15f4605c4c9fa7f308");
+
+        Assert.NotNull(result);
+        Assert.Empty(result!);
     }
 }
