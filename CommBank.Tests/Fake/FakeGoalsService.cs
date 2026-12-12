@@ -18,8 +18,8 @@ public class FakeGoalsService : IGoalsService
     public async Task<List<Goal>> GetAsync() =>
         await Task.FromResult(_goals);
 
-    public async Task<List<Goal>?> GetForUserAsync(string id) =>
-        await Task.FromResult(_goals);
+    public Task<List<Goal>?> GetForUserAsync(string id) =>
+        Task.FromResult<List<Goal>?>(_goals.FindAll(goal => goal.UserId == id));
 
     public async Task<Goal?> GetAsync(string id) =>
         await Task.FromResult(_goal);
